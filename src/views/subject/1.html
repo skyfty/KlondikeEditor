@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<body>
+	<h1>上传文件</h1>
+  <form id="uploadForm" enctype="multipart/form-data">
+    选择文件: <input type="file" name="fbx_file"><br>
+    <label for="img">2D</label><input type="radio" name="file_type" value="2D" checked id="img">
+<!--    <label for="fbx">3D</label><input type="radio" name="file_type" value="3D" id="fbx"><br>-->
+    <input type="button" value="上传" onclick="uploadFile()">
+  </form> 
+  <div id="progress"></div>
+  <div id="tableContainer"></div>
+
+  <script>
+    function uploadFile() {
+      var form = document.getElementById('uploadForm');
+      var formData = new FormData(form);
+
+      var xhr = new XMLHttpRequest();
+
+      xhr.upload.addEventListener('progress', function (e) {
+        if (e.lengthComputable) {
+          var percent = Math.round((e.loaded / e.total) * 100);
+          document.getElementById('progress').textContent = '上传中: ' + percent + '%';
+        }
+      });
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === XMLHttpRequest.DONE) {
+          if (xhr.status === 200) {
+            document.getElementById('progress').textContent = '上传完成';
+            var response = xhr.responseText;
+            // 解析返回的数据
+            var responseData = parseResponseData(response);
+            // 动态创建表格并渲染
+            createTable(responseData);
+          } else {
+            document.getElementById('progress').textContent = '上传失败';
+          }
+        }
+      };
+
+      xhr.open('POST', 'http://47.93.252.180/fastAdmin/1.php');
+      xhr.send(formData);
+    }
+
+    function parseResponseData(response) {
+      // 解析返回的数据
+      var data = {};
+      var lines = response.split('<br>');
+      for (var i = 0; i < lines.length; i++) {
+        var parts = lines[i].split(':');
+        var key = parts[0];
+        var value = parts[1];
+        data[key] = value;
+      }
+      return data;
+    }
+
+    function createTable(data) {
+      var tableContainer = document.getElementById('tableContainer');
+      var table = document.createElement('table');
+
+      for (var key in data) {
+        var row = table.insertRow();
+        var cell1 = row.insertCell();
+        var cell2 = row.insertCell();
+        cell1.textContent = key;
+        cell2.textContent = data[key];
+      }
+
+      tableContainer.appendChild(table);
+    }
+  </script>
+</body>
+</html>
